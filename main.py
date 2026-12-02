@@ -12,7 +12,7 @@ fish = {
 }
 
 areas = {
-    "pond": {"fish": {"crappie": 99, "bass": 1}, "bg_color": "#1E64A0"}
+    "pond": {"fish": {"crappie": 80, "bass": 20}, "bg_color": "#1E64A0"}
 }
 
 player = {
@@ -36,10 +36,15 @@ def choose_fish():
     return random.choices(fish, weights=weights, k=1)[0]
 
 def draw_minigame():
-    pygame.draw.rect(screen, (255, 0, 0), minigame_bg)
-    text_surf = font.render(minigame_inputs[0] + str(len(minigame_inputs)), True, "white")
-    text_rect = text_surf.get_rect(center=minigame_bg.center)
-    screen.blit(text_surf, text_rect)
+    if len(minigame_inputs) > 0:
+        pygame.draw.rect(screen, (255, 0, 0), minigame_bg)
+        text_surf = font.render(minigame_inputs[0] + str(len(minigame_inputs)), True, "white")
+        text_rect = text_surf.get_rect(center=minigame_bg.center)
+        screen.blit(text_surf, text_rect)
+    else:
+        player["line_cast"] = False
+        player["fish_hooked"] = False
+        sell_fish()
 
 def minigame_input(input):
     if input == minigame_inputs[0]:
@@ -52,6 +57,11 @@ def generate_rand_inputs(num):
     options = ["up", "down", "right", "left"]
     for _ in range(num):
         minigame_inputs.append(random.choice(options))
+        
+def sell_fish():
+    player["money"] += fish[player["hooked_fish"]]["value"]
+    player["hooked_fish"] = ""
+    print(player["money"])
 
 running = True
 while running:
@@ -82,9 +92,7 @@ while running:
         if random.randint(1, 100) == 1:
             player["fish_hooked"] = True
             player["hooked_fish"] = choose_fish()
-            #player["money"] += fish[hooked_fish]["value"]
-            #player["line_cast"] = False
-            #print(player["money"])
+            generate_rand_inputs(5)
     
     if player["fish_hooked"]:
         draw_minigame()
