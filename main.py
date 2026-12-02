@@ -5,6 +5,19 @@ screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Fishing Game")
 clock = pygame.time.Clock()
 
+fish = {
+    "crappie": {"value": 5},
+    "bass": {"value": 10}
+}
+
+areas = {
+    "pond": {"fish": {"crappie": 70, "bass": 30}}
+}
+
+player = {
+    "money": 0,
+}
+
 running = True
 while running:
     dt = clock.tick(60) / 1000
