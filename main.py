@@ -1,4 +1,4 @@
-import pygame, random
+import pygame, random, button
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
@@ -17,9 +17,12 @@ areas = {
 player = {
     "money": 0,
     "currentArea": "pond",
-    "cast": True,
+    "cast": False,
     "bite": False,
 }
+
+cast_btn_img = pygame.image.load('assets/cast_btn.jpg').convert_alpha()
+cast_btn = button.Button(100, 100, cast_btn_img, 1)
 
 def choose_fish():
     fish = list(areas[player["currentArea"]]["fish"].keys())
@@ -35,14 +38,21 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
+    screen.fill((30, 100, 160))
+
+    if not player["cast"]:
+        if cast_btn.draw(screen):
+            player["cast"] = True
+            print("Casted")
+
     if player["cast"] and not player["bite"]:
-        if random.randint(1, 60) == 1:
+        if random.randint(1, 1000) == 1:
             hooked_fish = choose_fish()
             player["money"] += fish[hooked_fish]["value"]
+            player["cast"] = False
             
             print(player["money"])
-        
-    screen.fill((30, 100, 160))
+    
     pygame.display.flip()
 
 pygame.quit()
