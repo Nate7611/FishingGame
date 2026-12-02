@@ -11,7 +11,7 @@ fish = {
 }
 
 areas = {
-    "pond": {"fish": {"crappie": 99, "bass": 1}}
+    "pond": {"fish": {"crappie": 99, "bass": 1}, "bg_color": "#1E64A0"}
 }
 
 player = {
@@ -38,7 +38,7 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    screen.fill((30, 100, 160))
+    screen.fill(areas[player["currentArea"]]["bg_color"])
 
     if not player["cast"]:
         if cast_btn.draw(screen):
