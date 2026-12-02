@@ -1,6 +1,7 @@
 import pygame, random, button
 
 pygame.init()
+font = pygame.font.Font(None, 36)
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Fishing Game")
 clock = pygame.time.Clock()
@@ -17,6 +18,7 @@ areas = {
 player = {
     "money": 0,
     "currentArea": "pond",
+    "hooked_fish": "",
     "line_cast": False,
     "fish_hooked": False,
 }
@@ -24,11 +26,20 @@ player = {
 cast_btn_img = pygame.image.load('assets/cast_btn.jpg').convert_alpha()
 cast_btn = button.Button(100, 100, cast_btn_img, 1)
 
+minigame_bg = pygame.Rect(50, 50, 150, 100)
+minigame_inputs = []
+
 def choose_fish():
     fish = list(areas[player["currentArea"]]["fish"].keys())
     weights = list(areas[player["currentArea"]]["fish"].values())
     
     return random.choices(fish, weights=weights, k=1)[0]
+
+def draw_minigame():
+    pygame.draw.rect(screen, (255, 0, 0), minigame_bg)
+    text_surf = font.render("Minigame", True, "white")
+    text_rect = text_surf.get_rect(center=minigame_bg.center)
+    screen.blit(text_surf, text_rect)
 
 running = True
 while running:
@@ -37,6 +48,16 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+            
+        if event.type == pygame.KEYDOWN:
+            if event.key in (pygame.K_UP, pygame.K_w):
+                print("Up")
+            elif event.key in (pygame.K_DOWN, pygame.K_s):
+                print("Down")
+            elif event.key in (pygame.K_LEFT, pygame.K_a):
+                print("Left")
+            elif event.key in (pygame.K_RIGHT, pygame.K_d):
+                print("Right")
 
     screen.fill(areas[player["currentArea"]]["bg_color"])
 
@@ -47,11 +68,14 @@ while running:
 
     if player["line_cast"] and not player["fish_hooked"]:
         if random.randint(1, 1000) == 1:
-            hooked_fish = choose_fish()
-            player["money"] += fish[hooked_fish]["value"]
-            player["line_cast"] = False
-            
-            print(player["money"])
+            player["fish_hooked"] = True
+            player["hooked_fish"] = choose_fish()
+            #player["money"] += fish[hooked_fish]["value"]
+            #player["line_cast"] = False
+            #print(player["money"])
+    
+    if player["fish_hooked"]:
+        draw_minigame()
     
     pygame.display.flip()
 
