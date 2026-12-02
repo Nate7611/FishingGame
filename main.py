@@ -37,16 +37,21 @@ def choose_fish():
 
 def draw_minigame():
     pygame.draw.rect(screen, (255, 0, 0), minigame_bg)
-    text_surf = font.render(minigame_inputs[0], True, "white")
+    text_surf = font.render(minigame_inputs[0] + str(len(minigame_inputs)), True, "white")
     text_rect = text_surf.get_rect(center=minigame_bg.center)
     screen.blit(text_surf, text_rect)
 
 def minigame_input(input):
     if input == minigame_inputs[0]:
         del minigame_inputs[0]
-        print("good", minigame_inputs)
     else:
-        print("oops")
+        del minigame_inputs[0]
+        generate_rand_inputs(2)
+
+def generate_rand_inputs(num):
+    options = ["up", "down", "right", "left"]
+    for _ in range(num):
+        minigame_inputs.append(random.choice(options))
 
 running = True
 while running:
@@ -74,7 +79,7 @@ while running:
             print("Casted")
 
     if player["line_cast"] and not player["fish_hooked"]:
-        if random.randint(1, 1000) == 1:
+        if random.randint(1, 100) == 1:
             player["fish_hooked"] = True
             player["hooked_fish"] = choose_fish()
             #player["money"] += fish[hooked_fish]["value"]
