@@ -27,7 +27,7 @@ cast_btn_img = pygame.image.load('assets/cast_btn.jpg').convert_alpha()
 cast_btn = button.Button(100, 100, cast_btn_img, 1)
 
 minigame_bg = pygame.Rect(50, 50, 150, 100)
-minigame_inputs = []
+minigame_inputs = ["up", "down", "up", "left", "right"]
 
 def choose_fish():
     fish = list(areas[player["currentArea"]]["fish"].keys())
@@ -37,9 +37,16 @@ def choose_fish():
 
 def draw_minigame():
     pygame.draw.rect(screen, (255, 0, 0), minigame_bg)
-    text_surf = font.render("Minigame", True, "white")
+    text_surf = font.render(minigame_inputs[0], True, "white")
     text_rect = text_surf.get_rect(center=minigame_bg.center)
     screen.blit(text_surf, text_rect)
+
+def minigame_input(input):
+    if input == minigame_inputs[0]:
+        del minigame_inputs[0]
+        print("good", minigame_inputs)
+    else:
+        print("oops")
 
 running = True
 while running:
@@ -51,13 +58,13 @@ while running:
             
         if event.type == pygame.KEYDOWN:
             if event.key in (pygame.K_UP, pygame.K_w):
-                print("Up")
+                minigame_input("up")
             elif event.key in (pygame.K_DOWN, pygame.K_s):
-                print("Down")
+                minigame_input("down")
             elif event.key in (pygame.K_LEFT, pygame.K_a):
-                print("Left")
+                minigame_input("left")
             elif event.key in (pygame.K_RIGHT, pygame.K_d):
-                print("Right")
+                minigame_input("right")
 
     screen.fill(areas[player["currentArea"]]["bg_color"])
 
