@@ -1,4 +1,4 @@
-import pygame
+import pygame, random
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
@@ -11,12 +11,21 @@ fish = {
 }
 
 areas = {
-    "pond": {"fish": {"crappie": 70, "bass": 30}}
+    "pond": {"fish": {"crappie": 99, "bass": 1}}
 }
 
 player = {
     "money": 0,
+    "currentArea": "pond",
+    "cast": True,
+    "bite": False,
 }
+
+def choose_fish():
+    fish = list(areas[player["currentArea"]]["fish"].keys())
+    weights = list(areas[player["currentArea"]]["fish"].values())
+    
+    return random.choices(fish, weights=weights, k=1)[0]
 
 running = True
 while running:
@@ -26,6 +35,13 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
+    if player["cast"] and not player["bite"]:
+        if random.randint(1, 60) == 1:
+            hooked_fish = choose_fish()
+            player["money"] += fish[hooked_fish]["value"]
+            
+            print(player["money"])
+        
     screen.fill((30, 100, 160))
     pygame.display.flip()
 
