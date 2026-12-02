@@ -17,8 +17,8 @@ areas = {
 player = {
     "money": 0,
     "currentArea": "pond",
-    "cast": False,
-    "bite": False,
+    "line_cast": False,
+    "fish_hooked": False,
 }
 
 cast_btn_img = pygame.image.load('assets/cast_btn.jpg').convert_alpha()
@@ -40,16 +40,16 @@ while running:
 
     screen.fill(areas[player["currentArea"]]["bg_color"])
 
-    if not player["cast"]:
+    if not player["line_cast"]:
         if cast_btn.draw(screen):
-            player["cast"] = True
+            player["line_cast"] = True
             print("Casted")
 
-    if player["cast"] and not player["bite"]:
+    if player["line_cast"] and not player["fish_hooked"]:
         if random.randint(1, 1000) == 1:
             hooked_fish = choose_fish()
             player["money"] += fish[hooked_fish]["value"]
-            player["cast"] = False
+            player["line_cast"] = False
             
             print(player["money"])
     
