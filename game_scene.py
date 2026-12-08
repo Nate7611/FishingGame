@@ -26,6 +26,10 @@ class GameScene(Scene):
         self.player = Player()
         load_game(self.player)
         self.minigame = Minigame()
+        money_img = pygame.image.load("assets/money.png").convert_alpha()
+        width = round(money_img.get_width() * 48 / money_img.get_height())
+        self.money_img = pygame.transform.scale(money_img, (width, 48))
+        self.font = pygame.font.Font(None, 48)
         self.fisherman = Fisherman(200, 600)
         cast_btn_img = pygame.image.load("assets/cast_btn.png").convert_alpha()
         self.cast_btn = Button(100, 100, cast_btn_img, 1)
@@ -73,9 +77,16 @@ class GameScene(Scene):
             player.lose_fish()
             self.fisherman.say_random_line("lose")
 
+    def draw_money(self, surface):
+        icon_rect = surface.blit(self.money_img, (20, 20))
+        text = self.font.render(str(self.player.money), True, "white")
+        position = (icon_rect.right + 10, icon_rect.centery)
+        surface.blit(text, text.get_rect(midleft=position))
+
     def draw(self, surface):
         surface.fill(AREAS[self.player.area]["bg_color"])
         self.fisherman.draw(surface)
+        self.draw_money(surface)
 
         if not self.player.line_cast:
             if self.cast_btn.draw(surface):

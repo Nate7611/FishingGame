@@ -3,7 +3,7 @@ import pygame
 from sound import load_sounds, play_random
 
 DIRECTIONS = ["up", "down", "left", "right"]
-TIME_LIMIT = 30
+TIME_LIMIT = 5
 
 CENTER_X = 400
 CENTER_Y = 300
@@ -57,7 +57,7 @@ class Minigame:
             self.correct_count += 1
             play_random(self.hit_sounds)
         else:
-            self.inputs.extend(random.choices(DIRECTIONS, k=2))
+            self.inputs.extend(random.choices(DIRECTIONS, k=3))
             play_random(self.miss_sounds)
 
     def draw(self, surface):
