@@ -2,12 +2,14 @@ import pygame
 from game_scene import GameScene
 from menu_scene import MenuScene
 from scene import SceneManager
+from sound import play_music
 from shop_scene import ShopScene
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Fishing Game")
 clock = pygame.time.Clock()
+play_music("assets/audio/song")
 
 manager = SceneManager()
 manager.add("menu", MenuScene(manager))

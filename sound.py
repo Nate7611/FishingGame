@@ -29,3 +29,11 @@ def play_random(sounds, channel=None):
         channel.play(sound)
     else:
         sound.play()
+
+
+def play_music(folder, volume=0.5):
+    songs = glob.glob(f"{folder}/*.*")
+    if songs:
+        pygame.mixer.music.load(songs[0])
+        pygame.mixer.music.set_volume(volume)
+        pygame.mixer.music.play(-1)
