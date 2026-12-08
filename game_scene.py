@@ -8,17 +8,6 @@ from player import Player
 from save import load_game, save_game
 from scene import Scene
 
-KEY_DIRECTIONS = {
-    pygame.K_UP: "up",
-    pygame.K_w: "up",
-    pygame.K_DOWN: "down",
-    pygame.K_s: "down",
-    pygame.K_LEFT: "left",
-    pygame.K_a: "left",
-    pygame.K_RIGHT: "right",
-    pygame.K_d: "right",
-}
-
 
 class GameScene(Scene):
     def __init__(self, manager):
@@ -45,14 +34,11 @@ class GameScene(Scene):
         self.menu_btn.wait_for_release()
 
     def handle_event(self, event):
-        if event.type != pygame.KEYDOWN:
-            return
-        if event.key == pygame.K_ESCAPE:
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             self.manager.switch("menu")
             return
-        direction = KEY_DIRECTIONS.get(event.key)
-        if direction and self.player.fish_hooked:
-            self.minigame.handle_input(direction)
+        if self.player.fish_hooked:
+            self.minigame.handle_event(event)
 
     def update(self, dt):
         self.fisherman.update(dt)

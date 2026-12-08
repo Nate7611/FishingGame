@@ -1,16 +1,16 @@
 import random
 import pygame
+from popups import DEEP_WATER, DIRECTIONS, KEY_DIRECTIONS, POPUP_TYPES, WATER
 from sound import load_sounds, play_random
 
-DIRECTIONS = ["up", "down", "left", "right"]
-TIME_LIMIT = 5
+TIME_LIMIT = 30
+
+POPUP_CHANCE = 1 / 300
 
 CENTER_X = 400
 CENTER_Y = 300
 BAR_WIDTH = 300
 BAR_HEIGHT = 18
-DEEP_WATER = "#0D3555"
-WATER = "#4FC3F7"
 ROPE = "#E8C27A"
 
 # distance right of center, size, opacity 0-255
@@ -30,11 +30,13 @@ class Minigame:
         for sound in self.hit_sounds + self.miss_sounds:
             sound.set_volume(0.2)
         self.inputs = []
+        self.popups = []
         self.time_left = 0
         self.correct_count = 0
 
     def start(self, length):
         self.inputs = random.choices(DIRECTIONS, k=length)
+        self.popups = []
         self.time_left = TIME_LIMIT
         self.correct_count = 0
 
@@ -48,10 +50,38 @@ class Minigame:
 
     def update(self, dt):
         self.time_left -= dt
-
-    def handle_input(self, direction):
         if self.finished or self.failed:
             return
+        if random.random() < POPUP_CHANCE:
+            self.spawn_popup()
+        if self.popups:
+            self.popups[-1].update(dt)
+            self.remove_finished_popup()
+
+    def spawn_popup(self):
+        shift = len(self.popups) % 5 * 8
+        popup_type = random.choice(POPUP_TYPES)
+        self.popups.append(popup_type((CENTER_X + shift, CENTER_Y - shift)))
+
+    def remove_finished_popup(self):
+        if self.popups and self.popups[-1].done:
+            self.popups.pop()
+
+    def handle_event(self, event):
+        if self.finished or self.failed:
+            return
+        
+        if self.popups:
+            result = self.popups[-1].handle_event(event)
+            if result == "hit":
+                play_random(self.hit_sounds)
+            elif result == "miss":
+                play_random(self.miss_sounds)
+            self.remove_finished_popup()
+        elif event.type == pygame.KEYDOWN and event.key in KEY_DIRECTIONS:
+            self.handle_input(KEY_DIRECTIONS[event.key])
+
+    def handle_input(self, direction):
         correct = self.inputs.pop(0)
         if direction == correct:
             self.correct_count += 1
@@ -75,6 +105,15 @@ class Minigame:
 
         time = max(self.time_left, 0) / TIME_LIMIT
         self.draw_bar(surface, CENTER_Y + 85, time, ROPE, self.bobber_image)
+
+        self.draw_popups(surface)
+
+    def draw_popups(self, surface):
+        visible = self.popups[-5:]
+        for popup in visible:
+            popup.draw_panel(surface)
+        if visible:
+            visible[-1].draw_content(surface)
 
     def draw_bar(self, surface, center_y, amount, color, icon):
         bar = pygame.Rect(0, 0, BAR_WIDTH, BAR_HEIGHT)
