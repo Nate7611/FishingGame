@@ -22,6 +22,7 @@ def load_sounds(folder):
 class Fisherman:
     def __init__(self, x, y):
         self.image = pygame.image.load("assets/fisher.png").convert_alpha()
+        self.image = pygame.transform.flip(self.image, True, False)
         self.x = x
         self.y = y
         self.sounds = {
