@@ -1,3 +1,4 @@
+import os
 import random
 import pygame
 from button import Button
@@ -7,6 +8,12 @@ from minigame import POPUP_CHANCE, TIME_LIMIT, Minigame
 from player import Player
 from save import load_game, save_game
 from scene import Scene
+
+
+WIN_MONEY = 100000
+CATCH_DURATION = 2.5   # seconds the catch notice stays on screen
+CATCH_FADE = 1.0       # the last part of that time is spent fading out
+POND_POS = (520, 590)  # midbottom of the area sprite (320x160), right of the fisherman
 
 
 class GameScene(Scene):
@@ -25,6 +32,15 @@ class GameScene(Scene):
         self.cast_btn = Button(100, 100, cast_btn_img, 1)
         menu_img = pygame.image.load("assets/menu_btn.png").convert_alpha()
         self.menu_btn = Button(710, 50, menu_img, 1, center=True)
+        self.big_font = pygame.font.Font(None, 96)
+        self.catch_lines = ()
+        self.catch_time = 0
+        self.win_screen = False
+        self.area_images = {}
+        for name in AREAS:
+            path = f"assets/{name}.png"
+            if os.path.exists(path):
+                self.area_images[name] = pygame.image.load(path).convert_alpha()
         self.shop_font = pygame.font.Font(None, 36)
         self.shop_rect = pygame.Rect(0, 0, 130, 40)
         self.shop_rect.center = (570, 50)
@@ -37,7 +53,18 @@ class GameScene(Scene):
         self.cast_btn.wait_for_release()
         self.menu_btn.wait_for_release()
 
+    def dismiss_win(self):
+        self.win_screen = False
+        self.player.won = True
+        save_game(self.player)
+        for button in (self.cast_btn, self.menu_btn):
+            button.wait_for_release()
+
     def handle_event(self, event):
+        if self.win_screen:
+            if event.type in (pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN):
+                self.dismiss_win()
+            return
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             self.manager.switch("menu")
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_s and not self.player.fish_hooked:
@@ -50,7 +77,14 @@ class GameScene(Scene):
 
     def update(self, dt):
         player = self.player
+        if self.win_screen:
+            return
         self.fisherman.update(dt)
+        self.catch_time = max(0, self.catch_time - dt)
+
+        if not player.won and player.money >= WIN_MONEY:
+            self.win_screen = True
+            return
 
         if player.line_cast and not player.fish_hooked and random.random() < player.bite_chance:
             player.hook_fish()
@@ -66,7 +100,11 @@ class GameScene(Scene):
 
         self.minigame.update(dt)
         if self.minigame.finished:
+            fish = player.hooked_fish
+            before = player.money
             player.sell_fish()
+            self.catch_lines = (f"Caught {fish.title()}!", f"+${player.money - before}")
+            self.catch_time = CATCH_DURATION
             save_game(player)
             self.fisherman.say_random_line("catch")
         elif self.minigame.failed:
@@ -79,10 +117,40 @@ class GameScene(Scene):
         position = (icon_rect.right + 10, icon_rect.centery)
         surface.blit(text, text.get_rect(midleft=position))
 
+    def draw_catch(self, surface):
+        if self.catch_time <= 0:
+            return
+        alpha = int(255 * min(1, self.catch_time / CATCH_FADE))
+        drift = (1 - self.catch_time / CATCH_DURATION) * 30
+        for i, line in enumerate(self.catch_lines):
+            text = self.font.render(line, True, "#FFD700" if i else "white")
+            text.set_alpha(alpha)
+            surface.blit(text, text.get_rect(center=(400, 130 - drift + i * 36)))
+
+    def draw_win(self, surface):
+        overlay = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 190))
+        surface.blit(overlay, (0, 0))
+        lines = [
+            (self.big_font, "YOU WIN!", "#FFD700", 240),
+            (self.font, f"You earned ${WIN_MONEY:,}", "white", 320),
+            (self.font, "Click or press any key to keep fishing", "gray", 380),
+        ]
+        for font, words, color, y in lines:
+            text = font.render(words, True, color)
+            surface.blit(text, text.get_rect(center=(400, y)))
+
     def draw(self, surface):
         surface.fill(AREAS[self.player.area]["bg_color"])
+        image = self.area_images.get(self.player.area)
+        if image:
+            surface.blit(image, image.get_rect(midbottom=POND_POS))
         self.fisherman.draw(surface)
         self.draw_money(surface)
+
+        if self.win_screen:
+            self.draw_win(surface)
+            return
 
         if not self.player.line_cast and self.cast_btn.draw(surface):
             self.player.line_cast = True
@@ -93,6 +161,8 @@ class GameScene(Scene):
         color = "gray" if self.player.fish_hooked else "white"
         label = self.shop_font.render("Shop (S)", True, color)
         surface.blit(label, label.get_rect(center=self.shop_rect.center))
+
+        self.draw_catch(surface)
 
         if self.menu_btn.draw(surface):
             self.manager.switch("menu")

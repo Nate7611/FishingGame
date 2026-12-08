@@ -12,6 +12,7 @@ class Player:
         self.area = "pond"
         self.owned_areas = {"pond"}
         self.upgrades = {key: 0 for key in UPGRADES}
+        self.won = False
         self.line_cast = False
         self.hooked_fish = None
 

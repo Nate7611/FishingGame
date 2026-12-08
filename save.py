@@ -11,6 +11,7 @@ def save_game(player):
         "area": player.area,
         "owned_areas": sorted(player.owned_areas),
         "upgrades": player.upgrades,
+        "won": player.won,
     }
     temp_file = SAVE_FILE + ".tmp"
     with open(temp_file, "w") as file:
@@ -33,6 +34,7 @@ def load_game(player):
         for key, info in UPGRADES.items():
             level = int(saved_upgrades.get(key, 0))
             upgrades[key] = max(0, min(level, info["max"]))
+        won = bool(data.get("won", False))
     except FileNotFoundError:
         return
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
@@ -42,3 +44,4 @@ def load_game(player):
     player.area = area
     player.owned_areas = owned
     player.upgrades = upgrades
+    player.won = won
