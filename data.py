@@ -1,11 +1,11 @@
 FISH = {
-    "crappie": {"value": 5},
-    "bass": {"value": 10},
-    "trout": {"value": 20},
-    "catfish": {"value": 35},
-    "salmon": {"value": 60},
-    "tuna": {"value": 120},
-    "shark": {"value": 300},
+    "crappie": {"value": 5, "arrows": 6, "popups": 1.0},
+    "bass": {"value": 10, "arrows": 8, "popups": 1.6},
+    "trout": {"value": 20, "arrows": 11, "popups": 2.4},
+    "catfish": {"value": 35, "arrows": 14, "popups": 3.4},
+    "salmon": {"value": 60, "arrows": 18, "popups": 4.6},
+    "tuna": {"value": 120, "arrows": 23, "popups": 6.0},
+    "shark": {"value": 300, "arrows": 30, "popups": 8.0},
 }
 
 AREAS = {
@@ -24,8 +24,8 @@ UPGRADES = {
             "max": 5, "base_cost": 50, "growth": 1.8},
     "line": {"name": "Strong Line", "desc": "+5 sec reel time",
              "max": 5, "base_cost": 40, "growth": 1.6},
-    "reel": {"name": "Light Reel", "desc": "-1 arrow to hit",
-             "max": 2, "base_cost": 150, "growth": 3},
+    "reel": {"name": "Light Reel", "desc": "-2 arrows to hit",
+             "max": 8, "base_cost": 120, "growth": 1.9},
     "bait": {"name": "Lucky Bait", "desc": "+50% rare fish odds",
              "max": 5, "base_cost": 100, "growth": 1.8},
     "market": {"name": "Fish Market Deal", "desc": "+10% fish value",

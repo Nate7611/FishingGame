@@ -3,7 +3,7 @@ import pygame
 from popups import DEEP_WATER, DIRECTIONS, KEY_DIRECTIONS, POPUP_TYPES, WATER
 from sound import load_sounds, play_random
 
-TIME_LIMIT = 30
+TIME_LIMIT = 15
 
 POPUP_CHANCE = 1 / 200
 POPUP_COOLDOWN = 1.5

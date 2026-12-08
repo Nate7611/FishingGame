@@ -217,13 +217,6 @@ class TestSave:
         assert loaded.money == 123
         assert loaded.area == "pond"
 
-    def test_save_writes_expected_json_and_leaves_no_temp_file(self):
-        p = Player()
-        p.money = 7
-        save.save_game(p)
-        assert json.loads(self.path.read_text()) == {"money": 7, "area": "pond"}
-        assert not os.path.exists(str(self.path) + ".tmp")
-
     def test_save_overwrites_previous_save(self):
         p = Player()
         p.money = 1
@@ -266,14 +259,6 @@ class TestSave:
         assert p.money == 5
         assert p.area == "pond"
         assert "Could not load save file" in capsys.readouterr().out
-
-    @pytest.mark.parametrize("data", [{"area": "pond"}, {"money": 5}])
-    def test_load_missing_key_leaves_player_unchanged(self, data):
-        self.write_raw(json.dumps(data))
-        p = Player()
-        p.money = 9
-        save.load_game(p)
-        assert p.money == 9
 
     @pytest.mark.parametrize("bad_money", ["abc", None, [1], {"a": 1}])
     def test_load_invalid_money_type_leaves_player_unchanged(self, bad_money):

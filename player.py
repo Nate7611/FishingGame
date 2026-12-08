@@ -2,7 +2,6 @@ import random
 from data import FISH, AREAS, UPGRADES
 
 BASE_BITE_CHANCE = 0.01
-BASE_ARROWS = 5
 MIN_ARROWS = 3
 RARE_WEIGHT = 25
 
@@ -33,11 +32,13 @@ class Player:
 
     @property
     def reel_length(self):
-        return max(MIN_ARROWS, BASE_ARROWS - self.level("reel"))
+        arrows = FISH[self.hooked_fish]["arrows"] - 2 * self.level("reel")
+        return max(MIN_ARROWS, arrows)
 
     @property
     def popup_multiplier(self):
-        return max(0.1, 1 - 0.15 * self.level("quiet"))
+        quiet = max(0.1, 1 - 0.15 * self.level("quiet"))
+        return quiet * FISH[self.hooked_fish]["popups"]
 
     @property
     def value_multiplier(self):
