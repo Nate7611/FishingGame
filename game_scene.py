@@ -36,30 +36,27 @@ class GameScene(Scene):
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             self.manager.switch("menu")
-            return
-        if self.player.fish_hooked:
+        elif self.player.fish_hooked:
             self.minigame.handle_event(event)
 
     def update(self, dt):
-        self.fisherman.update(dt)
         player = self.player
-        if player.line_cast and not player.fish_hooked:
-            if random.randint(1, 100) == 1:
-                player.hook_fish()
-                print(player.hooked_fish)
-                self.minigame.start(5)
-                self.fisherman.say_random_line("hook")
+        self.fisherman.update(dt)
 
-        if player.fish_hooked:
-            self.minigame.update(dt)
+        if player.line_cast and not player.fish_hooked and random.randint(1, 100) == 1:
+            player.hook_fish()
+            self.minigame.start(5)
+            self.fisherman.say_random_line("hook")
 
-        if player.fish_hooked and self.minigame.finished:
+        if not player.fish_hooked:
+            return
+
+        self.minigame.update(dt)
+        if self.minigame.finished:
             player.sell_fish()
             save_game(player)
-            print(player.money)
             self.fisherman.say_random_line("catch")
-
-        if player.fish_hooked and self.minigame.failed:
+        elif self.minigame.failed:
             player.lose_fish()
             self.fisherman.say_random_line("lose")
 
@@ -74,9 +71,8 @@ class GameScene(Scene):
         self.fisherman.draw(surface)
         self.draw_money(surface)
 
-        if not self.player.line_cast:
-            if self.cast_btn.draw(surface):
-                self.player.line_cast = True
+        if not self.player.line_cast and self.cast_btn.draw(surface):
+            self.player.line_cast = True
 
         if self.player.fish_hooked:
             self.minigame.draw(surface)
