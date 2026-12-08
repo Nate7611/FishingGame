@@ -6,9 +6,9 @@ from scene import Scene
 class MenuScene(Scene):
     def __init__(self, manager):
         super().__init__(manager)
-        self.title_font = pygame.font.Font(None, 96)
-        play_img = pygame.image.load("assets/play_btn.jpg").convert()
-        quit_img = pygame.image.load("assets/quit_btn.jpg").convert()
+        self.title_img = pygame.image.load("assets/title.png").convert_alpha()
+        play_img = pygame.image.load("assets/play_btn.png").convert_alpha()
+        quit_img = pygame.image.load("assets/quit_btn.png").convert_alpha()
         self.play_btn = Button(400, 300, play_img, 1, center=True)
         self.quit_btn = Button(400, 450, quit_img, 1, center=True)
 
@@ -18,8 +18,7 @@ class MenuScene(Scene):
 
     def draw(self, surface):
         surface.fill("#1E64A0")
-        title = self.title_font.render("Fishing Game", True, "white")
-        surface.blit(title, title.get_rect(center=(400, 150)))
+        surface.blit(self.title_img, self.title_img.get_rect(center=(400, 150)))
 
         if self.play_btn.draw(surface):
             self.manager.switch("game")
