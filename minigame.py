@@ -1,5 +1,6 @@
 import random
 import pygame
+from sound import load_sounds, play_random
 
 DIRECTIONS = ["up", "down", "left", "right"]
 TIME_LIMIT = 30
@@ -24,6 +25,10 @@ class Minigame:
             self.images[direction] = pygame.image.load(path).convert_alpha()
         self.fish_image = pygame.image.load("assets/progress_fish.png").convert_alpha()
         self.bobber_image = pygame.image.load("assets/bobber.png").convert_alpha()
+        self.hit_sounds = load_sounds("assets/audio/hit")
+        self.miss_sounds = load_sounds("assets/audio/miss")
+        for sound in self.hit_sounds + self.miss_sounds:
+            sound.set_volume(0.2)
         self.inputs = []
         self.time_left = 0
         self.correct_count = 0
@@ -50,8 +55,10 @@ class Minigame:
         correct = self.inputs.pop(0)
         if direction == correct:
             self.correct_count += 1
+            play_random(self.hit_sounds)
         else:
             self.inputs.extend(random.choices(DIRECTIONS, k=2))
+            play_random(self.miss_sounds)
 
     def draw(self, surface):
         if self.finished:

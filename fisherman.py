@@ -1,23 +1,6 @@
-import glob
 import math
-import random
-import numpy
 import pygame
-
-SKIP = 12
-STEP = 512
-
-
-def load_8bit_sound(path):
-    samples = pygame.sndarray.array(pygame.mixer.Sound(path))
-    crushed = numpy.repeat(samples[::SKIP], SKIP, axis=0)
-    crushed = crushed // STEP * STEP
-    return pygame.sndarray.make_sound(crushed)
-
-
-def load_sounds(folder):
-    return [load_8bit_sound(path) for path in glob.glob(folder + "/*.mp3")]
-
+from sound import load_sounds, play_random
 
 class Fisherman:
     def __init__(self, x, y):
@@ -35,8 +18,7 @@ class Fisherman:
         self.time = 0
 
     def say_random_line(self, scenario):
-        if self.sounds[scenario]:
-            self.channel.play(random.choice(self.sounds[scenario]))
+        play_random(self.sounds[scenario], self.channel)
 
     def update(self, dt):
         self.time += dt
