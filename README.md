@@ -1,5 +1,8 @@
 # Billy's Fishing Store
 
+![alt text](main_menu.png)
+![alt text](game.png)
+
 A small pygame fishing game. Cast your line, hook a fish, beat the arrow minigame, sell your catch, and spend your money in the shop. Reach $100,000 to win.
 
 ## Running
