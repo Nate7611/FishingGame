@@ -2,6 +2,7 @@ import pygame
 from game_scene import GameScene
 from menu_scene import MenuScene
 from scene import SceneManager
+from shop_scene import ShopScene
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
@@ -10,7 +11,9 @@ clock = pygame.time.Clock()
 
 manager = SceneManager()
 manager.add("menu", MenuScene(manager))
-manager.add("game", GameScene(manager))
+game = GameScene(manager)
+manager.add("game", game)
+manager.add("shop", ShopScene(manager, game.player))
 manager.switch("menu")
 
 while manager.running:

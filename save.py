@@ -1,12 +1,17 @@
 import json
 import os
-from data import AREAS
+from data import AREAS, UPGRADES
 
 SAVE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "save.json")
 
 
 def save_game(player):
-    data = {"money": player.money, "area": player.area}
+    data = {
+        "money": player.money,
+        "area": player.area,
+        "owned_areas": sorted(player.owned_areas),
+        "upgrades": player.upgrades,
+    }
     temp_file = SAVE_FILE + ".tmp"
     with open(temp_file, "w") as file:
         json.dump(data, file)
@@ -18,13 +23,22 @@ def load_game(player):
         with open(SAVE_FILE) as file:
             data = json.load(file)
         money = int(data["money"])
-        area = data["area"]
-        if area not in AREAS:
+        owned = {a for a in data.get("owned_areas", []) if a in AREAS}
+        owned.add("pond")
+        area = data.get("area", player.area)
+        if area not in owned:
             area = player.area
+        upgrades = {}
+        saved_upgrades = data.get("upgrades", {})
+        for key, info in UPGRADES.items():
+            level = int(saved_upgrades.get(key, 0))
+            upgrades[key] = max(0, min(level, info["max"]))
     except FileNotFoundError:
         return
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         print(f"Could not load save file: {error}")
         return
     player.money = money
     player.area = area
+    player.owned_areas = owned
+    player.upgrades = upgrades

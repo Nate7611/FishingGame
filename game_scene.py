@@ -3,7 +3,7 @@ import pygame
 from button import Button
 from data import AREAS
 from fisherman import Fisherman
-from minigame import Minigame
+from minigame import POPUP_CHANCE, TIME_LIMIT, Minigame
 from player import Player
 from save import load_game, save_game
 from scene import Scene
@@ -25,6 +25,9 @@ class GameScene(Scene):
         self.cast_btn = Button(100, 100, cast_btn_img, 1)
         menu_img = pygame.image.load("assets/menu_btn.png").convert_alpha()
         self.menu_btn = Button(710, 50, menu_img, 1, center=True)
+        self.shop_font = pygame.font.Font(None, 36)
+        self.shop_rect = pygame.Rect(0, 0, 130, 40)
+        self.shop_rect.center = (570, 50)
 
     def on_exit(self):
         self.fisherman.channel.pause()
@@ -37,6 +40,11 @@ class GameScene(Scene):
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             self.manager.switch("menu")
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_s and not self.player.fish_hooked:
+            self.manager.switch("shop")
+        elif (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+              and self.shop_rect.collidepoint(event.pos) and not self.player.fish_hooked):
+            self.manager.switch("shop")
         elif self.player.fish_hooked:
             self.minigame.handle_event(event)
 
@@ -44,9 +52,13 @@ class GameScene(Scene):
         player = self.player
         self.fisherman.update(dt)
 
-        if player.line_cast and not player.fish_hooked and random.randint(1, 100) == 1:
+        if player.line_cast and not player.fish_hooked and random.random() < player.bite_chance:
             player.hook_fish()
-            self.minigame.start(5)
+            self.minigame.start(
+                player.reel_length,
+                TIME_LIMIT + player.time_bonus,
+                POPUP_CHANCE * player.popup_multiplier,
+            )
             self.fisherman.say_random_line("hook")
 
         if not player.fish_hooked:
@@ -77,6 +89,10 @@ class GameScene(Scene):
 
         if self.player.fish_hooked:
             self.minigame.draw(surface)
+
+        color = "gray" if self.player.fish_hooked else "white"
+        label = self.shop_font.render("Shop (S)", True, color)
+        surface.blit(label, label.get_rect(center=self.shop_rect.center))
 
         if self.menu_btn.draw(surface):
             self.manager.switch("menu")

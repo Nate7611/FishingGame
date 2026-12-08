@@ -36,11 +36,15 @@ class Minigame:
         self.correct_count = 0
         self.popup_cooldown = 0
         self.on_popup_beaten = None
+        self.time_limit = TIME_LIMIT
+        self.popup_chance = POPUP_CHANCE
 
-    def start(self, length):
+    def start(self, length, time_limit=TIME_LIMIT, popup_chance=POPUP_CHANCE):
         self.inputs = random.choices(DIRECTIONS, k=length)
         self.popups = []
-        self.time_left = TIME_LIMIT
+        self.time_limit = time_limit
+        self.popup_chance = popup_chance
+        self.time_left = time_limit
         self.correct_count = 0
         self.popup_cooldown = 0
 
@@ -57,7 +61,7 @@ class Minigame:
         self.popup_cooldown -= dt
         if self.finished or self.failed:
             return
-        if self.popup_cooldown <= 0 and random.random() < POPUP_CHANCE:
+        if self.popup_cooldown <= 0 and random.random() < self.popup_chance:
             self.spawn_popup()
         if self.popups:
             self.popups[-1].update(dt)
@@ -113,7 +117,7 @@ class Minigame:
         progress = self.correct_count / (self.correct_count + len(self.inputs))
         self.draw_bar(surface, CENTER_Y - 95, progress, WATER, self.fish_image)
 
-        time = max(self.time_left, 0) / TIME_LIMIT
+        time = max(self.time_left, 0) / self.time_limit
         self.draw_bar(surface, CENTER_Y + 85, time, ROPE, self.bobber_image)
 
         self.draw_popups(surface)
