@@ -16,8 +16,12 @@ class Minigame:
     def finished(self):
         return len(self.inputs) == 0
 
+    @property
+    def failed(self):
+        pass
+
     def handle_input(self, direction):
-        if self.finished:
+        if self.finished or self.failed:
             return
         correct = self.inputs.pop(0)
         if direction != correct:

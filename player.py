@@ -20,3 +20,7 @@ class Player:
         self.money += FISH[self.hooked_fish]["value"]
         self.hooked_fish = None
         self.line_cast = False
+
+    def lose_fish(self):
+        self.hooked_fish = None
+        self.line_cast = False
