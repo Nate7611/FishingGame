@@ -23,11 +23,14 @@ class GameScene(Scene):
         super().__init__(manager)
         self.player = Player()
         self.minigame = Minigame(font)
-        cast_btn_img = pygame.image.load("assets/cast_btn.jpg").convert()
+        cast_btn_img = pygame.image.load("assets/cast_btn.png").convert_alpha()
         self.cast_btn = Button(100, 100, cast_btn_img, 1)
+        menu_img = pygame.image.load("assets/menu_btn.png").convert_alpha()
+        self.menu_btn = Button(710, 50, menu_img, 1, center=True)
 
     def on_enter(self):
         self.cast_btn.wait_for_release()
+        self.menu_btn.wait_for_release()
 
     def handle_event(self, event):
         if event.type != pygame.KEYDOWN:
@@ -60,3 +63,6 @@ class GameScene(Scene):
 
         if self.player.fish_hooked:
             self.minigame.draw(surface)
+
+        if self.menu_btn.draw(surface):
+            self.manager.switch("menu")
