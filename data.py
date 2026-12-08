@@ -4,5 +4,5 @@ FISH = {
 }
 
 AREAS = {
-    "pond": {"fish": {"crappie": 80, "bass": 20}, "bg_color": "#1E64A0"},
+    "pond": {"fish": {"crappie": 80, "bass": 20}, "bg_color": "#25712F"},
 }
