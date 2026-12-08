@@ -24,3 +24,6 @@ class Button():
 		surface.blit(self.image, (self.rect.x, self.rect.y))
 
 		return action
+
+	def wait_for_release(self):
+		self.clicked = True
