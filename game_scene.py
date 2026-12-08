@@ -20,6 +20,7 @@ class GameScene(Scene):
         self.money_img = pygame.transform.scale(money_img, (width, 48))
         self.font = pygame.font.Font(None, 48)
         self.fisherman = Fisherman(200, 600)
+        self.minigame.on_popup_beaten = self.fisherman.say_popup_line
         cast_btn_img = pygame.image.load("assets/cast_btn.png").convert_alpha()
         self.cast_btn = Button(100, 100, cast_btn_img, 1)
         menu_img = pygame.image.load("assets/menu_btn.png").convert_alpha()

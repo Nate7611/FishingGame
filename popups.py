@@ -36,6 +36,7 @@ def left_click(event):
 
 class Popup:
     SIZE = (220, 90)
+    VOICE = None  # voice lines live in assets/audio/popup_<VOICE>/
 
     def __init__(self, center):
         self.rect = pygame.Rect((0, 0), self.SIZE)
@@ -53,7 +54,6 @@ class Popup:
 
     def draw_panel(self, surface):
         pygame.draw.rect(surface, DEEP_WATER, self.rect)
-        pygame.draw.rect(surface, WATER, self.rect, width=3)
 
     def draw_content(self, surface):
         pass
@@ -65,8 +65,9 @@ class Popup:
 
 class PhonePopup(Popup):
     SIZE = (180, 300)
+    VOICE = "phone"
     BUTTON_SIZE = (64, 64)
-    CALLERS = ["Wife", "Boss", "Unknown"]
+    CALLERS = ["Wife", "Boss", "Son"]
 
     def __init__(self, center):
         super().__init__(center)
@@ -94,6 +95,7 @@ class PhonePopup(Popup):
 
 class BaitPopup(Popup):
     SIZE = (320, 200)
+    VOICE = "bait"
     BAIT_SIZE = (40, 40)
     BOX_SIZE = (96, 72)
 
@@ -144,11 +146,12 @@ class BaitPopup(Popup):
 
 class SeagullPopup(Popup):
     SIZE = (320, 170)
+    VOICE = "seagull"
     GULL_SIZE = (64, 64)
     SPEED = 170
     SPEED_UP = 50
     HITS_NEEDED = 3
- 
+
     def __init__(self, center):
         super().__init__(center)
         self.image = load_image("assets/seagull.png", self.GULL_SIZE)
@@ -160,7 +163,7 @@ class SeagullPopup(Popup):
         self.x = self.rect.right - 40 if self.direction < 0 else self.rect.left + 40
         self.gull = self.image.get_rect()
         self.move(0)
- 
+
     def move(self, dt):
         self.time += dt
         self.x += self.direction * self.speed * dt
@@ -170,10 +173,10 @@ class SeagullPopup(Popup):
             self.x = max(self.rect.left + half, min(self.x, self.rect.right - half))
         y = self.rect.centery + 15 + math.sin(self.time * 6) * 20
         self.gull.center = (self.x, y)
- 
+
     def update(self, dt):
         self.move(dt)
- 
+
     def handle_event(self, event):
         if left_click(event) and self.rect.collidepoint(event.pos):
             if self.gull.collidepoint(event.pos):
@@ -184,12 +187,13 @@ class SeagullPopup(Popup):
                 return "hit"
             return "miss"
         return None
- 
+
     def draw_content(self, surface):
         left = self.HITS_NEEDED - self.hits
         words = f"Seagull! Shoo it! ({left})"
         self.draw_text(surface, get_font(30), words, self.rect.top + 26)
         image = self.flipped_image if self.direction > 0 else self.image
         surface.blit(image, self.gull)
+
 
 POPUP_TYPES = [PhonePopup, BaitPopup, SeagullPopup]

@@ -5,7 +5,7 @@ from sound import load_sounds, play_random
 
 TIME_LIMIT = 30
 
-POPUP_CHANCE = 1 / 300
+POPUP_CHANCE = 1 / 200
 POPUP_COOLDOWN = 1.5
 
 CENTER_X = 400
@@ -35,6 +35,7 @@ class Minigame:
         self.time_left = 0
         self.correct_count = 0
         self.popup_cooldown = 0
+        self.on_popup_beaten = None
 
     def start(self, length):
         self.inputs = random.choices(DIRECTIONS, k=length)
@@ -72,7 +73,9 @@ class Minigame:
 
     def remove_finished_popup(self):
         if self.popups and self.popups[-1].done:
-            self.popups.pop()
+            popup = self.popups.pop()
+            if self.on_popup_beaten:
+                self.on_popup_beaten(popup.VOICE)
 
     def handle_event(self, event):
         if self.finished or self.failed:

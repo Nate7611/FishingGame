@@ -3,8 +3,8 @@ import random
 import numpy
 import pygame
 
-SKIP = 12
-STEP = 512
+SKIP = 8
+STEP = 256
 
 
 def load_8bit_sound(path):

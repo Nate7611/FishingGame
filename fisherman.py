@@ -1,5 +1,6 @@
 import math
 import pygame
+from popups import POPUP_TYPES
 from sound import load_sounds, play_random
 
 class Fisherman:
@@ -13,12 +14,18 @@ class Fisherman:
             "catch": load_sounds("assets/audio/catch"),
             "lose": load_sounds("assets/audio/lose"),
         }
+        for popup_type in POPUP_TYPES:
+            folder = f"assets/audio/popup_{popup_type.VOICE}"
+            self.sounds[f"popup_{popup_type.VOICE}"] = load_sounds(folder)
         pygame.mixer.set_reserved(1)
         self.channel = pygame.mixer.Channel(0)
         self.time = 0
 
     def say_random_line(self, scenario):
         play_random(self.sounds[scenario], self.channel)
+
+    def say_popup_line(self, voice):
+        self.say_random_line(f"popup_{voice}")
 
     def update(self, dt):
         self.time += dt
