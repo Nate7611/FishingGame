@@ -5,6 +5,7 @@ from data import AREAS
 from fisherman import Fisherman
 from minigame import Minigame
 from player import Player
+from save import load_game, save_game
 from scene import Scene
 
 KEY_DIRECTIONS = {
@@ -23,6 +24,7 @@ class GameScene(Scene):
     def __init__(self, manager):
         super().__init__(manager)
         self.player = Player()
+        load_game(self.player)
         self.minigame = Minigame()
         self.fisherman = Fisherman(200, 600)
         cast_btn_img = pygame.image.load("assets/cast_btn.png").convert_alpha()
@@ -63,6 +65,7 @@ class GameScene(Scene):
 
         if player.fish_hooked and self.minigame.finished:
             player.sell_fish()
+            save_game(player)
             print(player.money)
             self.fisherman.say_random_line("catch")
 
