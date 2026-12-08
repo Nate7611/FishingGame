@@ -20,10 +20,10 @@ KEY_DIRECTIONS = {
 
 
 class GameScene(Scene):
-    def __init__(self, manager, font):
+    def __init__(self, manager):
         super().__init__(manager)
         self.player = Player()
-        self.minigame = Minigame(font)
+        self.minigame = Minigame()
         self.fisherman = Fisherman(200, 600)
         cast_btn_img = pygame.image.load("assets/cast_btn.png").convert_alpha()
         self.cast_btn = Button(100, 100, cast_btn_img, 1)
@@ -57,6 +57,9 @@ class GameScene(Scene):
                 print(player.hooked_fish)
                 self.minigame.start(5)
                 self.fisherman.say_random_line("hook")
+
+        if player.fish_hooked:
+            self.minigame.update(dt)
 
         if player.fish_hooked and self.minigame.finished:
             player.sell_fish()

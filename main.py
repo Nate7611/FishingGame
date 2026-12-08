@@ -7,11 +7,10 @@ pygame.init()
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Fishing Game")
 clock = pygame.time.Clock()
-font = pygame.font.Font(None, 36)
 
 manager = SceneManager()
 manager.add("menu", MenuScene(manager))
-manager.add("game", GameScene(manager, font))
+manager.add("game", GameScene(manager))
 manager.switch("menu")
 
 while manager.running:
