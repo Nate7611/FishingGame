@@ -17,6 +17,9 @@ class Player:
         self.line_cast = False
         self.hooked_fish = None
 
+    def reset(self):
+        self.__init__()
+
     @property
     def fish_hooked(self):
         return self.hooked_fish is not None

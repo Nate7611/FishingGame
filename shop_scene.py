@@ -7,6 +7,10 @@ ROW_X = 40
 ROW_WIDTH = 720
 ROW_HEIGHT = 28
 
+RESET_RECT = pygame.Rect(620, 20, 160, 32)
+CONFIRM_YES = pygame.Rect(215, 340, 175, 46)
+CONFIRM_NO = pygame.Rect(410, 340, 175, 46)
+
 
 class ShopScene(Scene):
     def __init__(self, manager, player):
@@ -15,9 +19,11 @@ class ShopScene(Scene):
         self.font = pygame.font.Font(None, 30)
         self.title_font = pygame.font.Font(None, 48)
         self.message = ""
+        self.confirming = False
 
     def on_enter(self):
         self.message = ""
+        self.confirming = False
 
     def build_rows(self):
         """Returns a list of (rect, text, color, action) for every clickable row."""
@@ -54,10 +60,39 @@ class ShopScene(Scene):
         add(560, "< Back (Esc)", "white", ("back", None))
         return rows
 
+    def handle_confirm(self, event):
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            self.confirming = False
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if CONFIRM_YES.collidepoint(event.pos):
+                self.player.reset()
+                save_game(self.player)
+                self.confirming = False
+                self.message = "Progress reset."
+            elif CONFIRM_NO.collidepoint(event.pos):
+                self.confirming = False
+
+    def draw_confirm(self, surface):
+        overlay = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 210))
+        surface.blit(overlay, (0, 0))
+        self.draw_text(surface, self.title_font, "Reset all progress?", "white", center=(400, 230))
+        self.draw_text(surface, self.font, "Money, areas, upgrades and your win will be erased.", "gray", center=(400, 280))
+        self.draw_text(surface, self.font, "This can't be undone.", "gray", center=(400, 306))
+        for rect, words, color in ((CONFIRM_YES, "Reset", "#B42318"), (CONFIRM_NO, "Cancel (Esc)", "#444444")):
+            pygame.draw.rect(surface, color, rect, border_radius=8)
+            self.draw_text(surface, self.font, words, "white", center=rect.center)
+
     def handle_event(self, event):
+        if self.confirming:
+            self.handle_confirm(event)
+            return
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             self.manager.switch("game")
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if RESET_RECT.collidepoint(event.pos):
+                self.confirming = True
+                return
             for rect, _text, _color, action in self.build_rows():
                 if rect.collidepoint(event.pos):
                     self.activate(action)
@@ -90,9 +125,15 @@ class ShopScene(Scene):
         self.draw_text(surface, self.font, "UPGRADES", "#8AB4F8", topleft=(ROW_X, 280))
 
         mouse = pygame.mouse.get_pos()
+        hovered = RESET_RECT.collidepoint(mouse) and not self.confirming
+        color = "#FF5A5F" if hovered else "#A05050"
+        pygame.draw.rect(surface, color, RESET_RECT, 2, border_radius=8)
+        self.draw_text(surface, self.font, "Reset progress", color, center=RESET_RECT.center)
         for rect, text, color, _action in self.build_rows():
-            if rect.collidepoint(mouse):
+            if rect.collidepoint(mouse) and not self.confirming:
                 color = "yellow"
             self.draw_text(surface, self.font, text, color, topleft=rect.topleft)
 
         self.draw_text(surface, self.font, self.message, "#FFA500", midtop=(400, 525))
+        if self.confirming:
+            self.draw_confirm(surface)
