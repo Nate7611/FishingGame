@@ -40,4 +40,3 @@ A wrong arrow adds 3 more arrows. Running out of time loses the fish.
 ## Limits / Roadmap
 
 - Difficulty and prices have not been balanced.
-- More stuff on the map

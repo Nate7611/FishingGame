@@ -12,9 +12,16 @@ from scene import Scene
 
 
 WIN_MONEY = 100000
-CATCH_DURATION = 2.5   # seconds the catch notice stays on screen
-CATCH_FADE = 1.0       # the last part of that time is spent fading out
-POND_POS = (520, 590)  # midbottom of the area sprite (320x160), right of the fisherman
+CATCH_DURATION = 2.5
+CATCH_FADE = 1.0
+POND_POS = (520, 590)
+BUILDING_POS = (20, 20)
+BUILDING_SCALE = 0.6
+TREE_SCALE = 0.5
+TREE_POSITIONS = [
+    (500, 170), (740, 220), (765, 430), (70, 480),
+    (300, 320), (430, 400),
+]
 
 
 class GameScene(Scene):
@@ -45,6 +52,20 @@ class GameScene(Scene):
             path = f"assets/{name}.png"
             if os.path.exists(path):
                 self.area_images[name] = pygame.image.load(path).convert_alpha()
+        building_path = "assets/fishing_building.png"
+        self.building_image = None
+        if os.path.exists(building_path):
+            building = pygame.image.load(building_path).convert_alpha()
+            size = (round(building.get_width() * BUILDING_SCALE),
+                    round(building.get_height() * BUILDING_SCALE))
+            self.building_image = pygame.transform.scale(building, size)
+        tree_path = "assets/tree.png"
+        self.tree_image = None
+        if os.path.exists(tree_path):
+            tree = pygame.image.load(tree_path).convert_alpha()
+            size = (round(tree.get_width() * TREE_SCALE),
+                    round(tree.get_height() * TREE_SCALE))
+            self.tree_image = pygame.transform.scale(tree, size)
         self.shop_font = pygame.font.Font(None, 36)
         self.shop_rect = pygame.Rect(0, 0, 130, 40)
         self.shop_rect.center = (570, 50)
@@ -155,6 +176,11 @@ class GameScene(Scene):
 
     def draw(self, surface):
         surface.fill(AREAS[self.player.area]["bg_color"])
+        if self.tree_image:
+            for position in sorted(TREE_POSITIONS, key=lambda p: p[1]):
+                surface.blit(self.tree_image, self.tree_image.get_rect(midbottom=position))
+        if self.building_image:
+            surface.blit(self.building_image, BUILDING_POS)
         image = self.area_images.get(self.player.area)
         if image:
             surface.blit(image, image.get_rect(midbottom=POND_POS))
