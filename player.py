@@ -13,6 +13,7 @@ class Player:
         self.owned_areas = {"pond"}
         self.upgrades = {key: 0 for key in UPGRADES}
         self.won = False
+        self.boss_beaten = False
         self.line_cast = False
         self.hooked_fish = None
 
@@ -51,9 +52,12 @@ class Player:
         weights = [w * luck if w <= RARE_WEIGHT else w for w in fish.values()]
         self.hooked_fish = random.choices(list(fish), weights=weights, k=1)[0]
 
+    @property
+    def fish_value(self):
+        return max(1, round(FISH[self.hooked_fish]["value"] * self.value_multiplier))
+
     def sell_fish(self):
-        value = FISH[self.hooked_fish]["value"] * self.value_multiplier
-        self.money += max(1, round(value))
+        self.money += self.fish_value
         self.hooked_fish = None
         self.line_cast = False
 

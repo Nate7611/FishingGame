@@ -1,6 +1,7 @@
 import os
 import random
 import pygame
+from boss import BossMinigame
 from button import Button
 from data import AREAS
 from fisherman import Fisherman
@@ -21,13 +22,16 @@ class GameScene(Scene):
         super().__init__(manager)
         self.player = Player()
         load_game(self.player)
-        self.minigame = Minigame()
+        self.normal_minigame = Minigame()
+        self.boss_minigame = BossMinigame()
+        self.minigame = self.normal_minigame
         money_img = pygame.image.load("assets/money.png").convert_alpha()
         width = round(money_img.get_width() * 48 / money_img.get_height())
         self.money_img = pygame.transform.scale(money_img, (width, 48))
         self.font = pygame.font.Font(None, 48)
         self.fisherman = Fisherman(200, 600)
-        self.minigame.on_popup_beaten = self.fisherman.say_popup_line
+        for minigame in (self.normal_minigame, self.boss_minigame):
+            minigame.on_popup_beaten = self.fisherman.say_popup_line
         cast_btn_img = pygame.image.load("assets/cast_btn.png").convert_alpha()
         self.cast_btn = Button(100, 100, cast_btn_img, 1)
         menu_img = pygame.image.load("assets/menu_btn.png").convert_alpha()
@@ -82,17 +86,23 @@ class GameScene(Scene):
         self.fisherman.update(dt)
         self.catch_time = max(0, self.catch_time - dt)
 
-        if not player.won and player.money >= WIN_MONEY:
+        if not player.won and player.boss_beaten and player.money >= WIN_MONEY:
             self.win_screen = True
             return
 
         if player.line_cast and not player.fish_hooked and random.random() < player.bite_chance:
             player.hook_fish()
-            self.minigame.start(
-                player.reel_length,
-                TIME_LIMIT + player.time_bonus,
-                POPUP_CHANCE * player.popup_multiplier,
-            )
+            popup_chance = POPUP_CHANCE * player.popup_multiplier
+            final_catch = (not player.won and not player.boss_beaten
+                           and player.money + player.fish_value >= WIN_MONEY)
+            if final_catch:
+                self.minigame = self.boss_minigame
+                self.minigame.start(player.level("reel"), player.time_bonus, popup_chance)
+            else:
+                self.minigame = self.normal_minigame
+                self.minigame.start(
+                    player.reel_length, TIME_LIMIT + player.time_bonus, popup_chance
+                )
             self.fisherman.say_random_line("hook")
 
         if not player.fish_hooked:
@@ -103,6 +113,9 @@ class GameScene(Scene):
             fish = player.hooked_fish
             before = player.money
             player.sell_fish()
+            if self.minigame is self.boss_minigame:
+                player.boss_beaten = True
+                fish = "the Leviathan"
             self.catch_lines = (f"Caught {fish.title()}!", f"+${player.money - before}")
             self.catch_time = CATCH_DURATION
             save_game(player)

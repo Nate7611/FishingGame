@@ -39,8 +39,6 @@ A wrong arrow adds 3 more arrows. Running out of time loses the fish.
 
 ## Limits / Roadmap
 
-- Missing story and tutorials.
 - Difficulty and prices have not been balanced.
 - No in-game way to reset progress.
 - More stuff on the map
-- Boss fight
