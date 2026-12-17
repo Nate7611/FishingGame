@@ -3,9 +3,9 @@ from minigame import CENTER_X, CENTER_Y, Minigame
 from popups import DIRECTIONS, FishBoxingPopup, get_font
 
 PHASES = [
-    ("THE LEVIATHAN", 20, 35, 5),
-    ("THE LEVIATHAN IS ANGRY", 26, 40, 7),
-    ("THE LEVIATHAN IS FURIOUS", 32, 45, 9),
+    ("THE LEVIATHAN", 24, 35, 5),
+    ("THE LEVIATHAN IS ANGRY", 30, 40, 7),
+    ("THE LEVIATHAN IS FURIOUS", 36, 45, 9),
 ]
 MIN_PHASE_ARROWS = 10
 

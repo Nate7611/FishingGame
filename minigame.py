@@ -3,7 +3,7 @@ import pygame
 from popups import DEEP_WATER, DIRECTIONS, KEY_DIRECTIONS, POPUP_TYPES, WATER
 from sound import load_sounds, play_random
 
-TIME_LIMIT = 15
+TIME_LIMIT = 13
 
 POPUP_CHANCE = 1 / 200
 POPUP_COOLDOWN = 1.5
@@ -14,7 +14,6 @@ BAR_WIDTH = 300
 BAR_HEIGHT = 18
 ROPE = "#E8C27A"
 
-# distance right of center, size, opacity 0-255
 SLOTS = [(0, 100, 255), (95, 70, 180), (170, 55, 120), (230, 40, 70)]
 
 

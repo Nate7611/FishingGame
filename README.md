@@ -36,7 +36,3 @@ A wrong arrow adds 3 more arrows. Running out of time loses the fish.
 - Win at $100,000.
 - Progress is saved to `save.json` after each catch, purchase or area switch.
 - Looping background music.
-
-## Limits / Roadmap
-
-- Difficulty and prices have not been balanced.

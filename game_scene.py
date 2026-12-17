@@ -15,7 +15,7 @@ WIN_MONEY = 100000
 CATCH_DURATION = 2.5
 CATCH_FADE = 1.0
 POND_POS = (520, 590)
-BUILDING_POS = (20, 20)
+BUILDING_POS = (30, 30)
 BUILDING_SCALE = 0.6
 TREE_SCALE = 0.5
 TREE_POSITIONS = [
@@ -118,7 +118,8 @@ class GameScene(Scene):
                            and player.money + player.fish_value >= WIN_MONEY)
             if final_catch:
                 self.minigame = self.boss_minigame
-                self.minigame.start(player.level("reel"), player.time_bonus, popup_chance)
+                boss_popup_chance = POPUP_CHANCE * player.boss_popup_multiplier
+                self.minigame.start(player.level("reel"), player.time_bonus, boss_popup_chance)
             else:
                 self.minigame = self.normal_minigame
                 self.minigame.start(

@@ -1,8 +1,9 @@
 import random
 from data import FISH, AREAS, UPGRADES
 
-BASE_BITE_CHANCE = 0.01
-MIN_ARROWS = 3
+BASE_BITE_CHANCE = 0.009
+MIN_ARROWS = 4
+BOSS_POPUPS = 4.0
 RARE_WEIGHT = 25
 
 
@@ -44,6 +45,10 @@ class Player:
     def popup_multiplier(self):
         quiet = max(0.1, 1 - 0.15 * self.level("quiet"))
         return quiet * FISH[self.hooked_fish]["popups"]
+
+    @property
+    def boss_popup_multiplier(self):
+        return max(0.1, 1 - 0.15 * self.level("quiet")) * BOSS_POPUPS
 
     @property
     def value_multiplier(self):
