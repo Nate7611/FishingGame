@@ -196,4 +196,154 @@ class SeagullPopup(Popup):
         surface.blit(image, self.gull)
 
 
-POPUP_TYPES = [PhonePopup, BaitPopup, SeagullPopup]
+class FishBoxingPopup(Popup):
+    SIZE = (340, 280)
+    VOICE = "boxing"
+    HITS_NEEDED = 4
+    GUARD_TIME = (0.6, 1.1)
+    GRACE = 0.4
+
+    def __init__(self, center):
+        super().__init__(center)
+        self.health = self.HITS_NEEDED
+        self.open_side = random.choice(["left", "right"])
+        self.guard_timer = random.uniform(*self.GUARD_TIME)
+        self.grace = self.GRACE
+        self.flash = 0
+        self.time = 0
+
+    def on_covered(self):
+        self.grace = self.GRACE
+
+    def update(self, dt):
+        self.time += dt
+        self.grace = max(0, self.grace - dt)
+        self.flash = max(0, self.flash - dt)
+        self.guard_timer -= dt
+        if self.guard_timer <= 0:
+            self.open_side = random.choice(["left", "right"])
+            self.guard_timer = random.uniform(*self.GUARD_TIME)
+
+    def handle_event(self, event):
+        if event.type != pygame.KEYDOWN or self.grace > 0 or self.done:
+            return None
+        side = KEY_DIRECTIONS.get(event.key)
+        if side not in ("left", "right"):
+            return None
+        if side == self.open_side:
+            self.health -= 1
+            self.done = self.health <= 0
+            self.flash = 0.15
+            self.open_side = "right" if side == "left" else "left"
+            self.guard_timer = random.uniform(*self.GUARD_TIME)
+            return "hit"
+        self.health = min(self.HITS_NEEDED, self.health + 1)
+        return "miss"
+
+    def draw_content(self, surface):
+        r = self.rect
+        self.draw_text(surface, get_font(34), "FISH FIGHT!", r.top + 28)
+        self.draw_text(surface, get_font(23), "Punch the open side (left / right)", r.top + 56)
+
+        bar = pygame.Rect(0, 0, 220, 14)
+        bar.center = (r.centerx, r.top + 82)
+        pygame.draw.rect(surface, "#5A1F1F", bar)
+        width = bar.width * self.health // self.HITS_NEEDED
+        pygame.draw.rect(surface, "#E5484D", (bar.x, bar.y, width, bar.height))
+
+        x, y = r.centerx, r.top + 185 + round(math.sin(self.time * 5) * 6)
+        body = "white" if self.flash else "#F4A259"
+        pygame.draw.polygon(surface, body, [(x, y + 45), (x - 38, y + 85), (x + 38, y + 85)])
+        pygame.draw.ellipse(surface, body, (x - 65, y - 75, 130, 140))
+        for side in (-1, 1):
+            eye = (x + side * 25, y - 32)
+            pygame.draw.circle(surface, "white", eye, 17)
+            pygame.draw.circle(surface, "black", eye, 7)
+            pygame.draw.line(surface, "black", (x + side * 8, y - 62), (x + side * 43, y - 50), 5)
+        pygame.draw.ellipse(surface, "#8C2F1B", (x - 24, y + 10, 48, 22))
+
+        for name, side in (("left", -1), ("right", 1)):
+            is_open = name == self.open_side
+            glove = (x + side * (120 if is_open else 78), y + (50 if is_open else -20))
+            pygame.draw.circle(surface, "#C1121F", glove, 36)
+            pygame.draw.circle(surface, "#780000", glove, 36, 4)
+
+
+class BystanderPopup(Popup):
+    SIZE = (380, 290)
+    VOICE = "bystander"
+    ROUNDS = 1
+    MAX_ROUNDS = 3
+    QUESTIONS = [
+        "So... catching anything?",
+        "You using worms? I'd use worms.",
+        "My cousin caught one THIS big.",
+        "You know you're holding that wrong?",
+        "Is fishing, like, your job?",
+        "Do the fish know you're here?",
+        "Mind if I watch? I'll just watch.",
+        "Have you tried catching more fish?",
+    ]
+    BRUSH_OFFS = ["Uh huh.", "Mhm.", "Cool.", "Yep.", "Sure."]
+    ENGAGING = [
+        "Tell me more!", "What do you think?", "Funny story...",
+        "Oh really? How?", "Pull up a chair!", "Great question!",
+        "And then what?", "What's your name?",
+    ]
+
+    def __init__(self, center):
+        super().__init__(center)
+        self.rounds_left = self.ROUNDS
+        self.question = None
+        self.next_question()
+
+    def next_question(self):
+        self.question = random.choice([q for q in self.QUESTIONS if q != self.question])
+        self.correct = random.randrange(3)
+        self.replies = random.sample(self.ENGAGING, 2)
+        self.replies.insert(self.correct, random.choice(self.BRUSH_OFFS))
+        self.buttons = [
+            pygame.Rect(self.rect.left + 40, self.rect.top + 150 + i * 44, 300, 36)
+            for i in range(3)
+        ]
+
+    def handle_event(self, event):
+        if not left_click(event) or self.done:
+            return None
+        for i, button in enumerate(self.buttons):
+            if button.collidepoint(event.pos):
+                if i == self.correct:
+                    self.rounds_left -= 1
+                    result = "hit"
+                else:
+                    self.rounds_left = min(self.MAX_ROUNDS, self.rounds_left + 1)
+                    result = "miss"
+                self.done = self.rounds_left <= 0
+                if not self.done:
+                    self.next_question()
+                return result
+        return None
+
+    def draw_content(self, surface):
+        r = self.rect
+        self.draw_text(surface, get_font(30), "Don't encourage him.", r.top + 24)
+
+        head = (r.left + 45, r.top + 80)
+        pygame.draw.circle(surface, "#F2C9A0", head, 28)
+        for dx in (-10, 10):
+            pygame.draw.circle(surface, "black", (head[0] + dx, head[1] - 7), 4)
+        pygame.draw.ellipse(surface, "#8C2F1B", (head[0] - 13, head[1] + 6, 26, 15))
+
+        bubble = pygame.Rect(r.left + 85, r.top + 50, 285, 60)
+        pygame.draw.rect(surface, "white", bubble, border_radius=14)
+        text = get_font(21).render(self.question, True, "black")
+        surface.blit(text, text.get_rect(center=bubble.center))
+        self.draw_text(surface, get_font(22), f"{self.rounds_left} to go", r.top + 130)
+
+        for button, reply in zip(self.buttons, self.replies):
+            pygame.draw.rect(surface, WATER, button, border_radius=8)
+            label = get_font(26).render(reply, True, DEEP_WATER)
+            surface.blit(label, label.get_rect(center=button.center))
+
+
+POPUP_TYPES = [PhonePopup, BaitPopup, SeagullPopup, FishBoxingPopup, BystanderPopup]

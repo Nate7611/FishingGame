@@ -37,10 +37,10 @@ A wrong arrow adds 3 more arrows. Running out of time loses the fish.
 - Progress is saved to `save.json` after each catch, purchase or area switch.
 - Looping background music.
 
-## Limits
+## Limits / Roadmap
 
 - Missing story and tutorials.
 - Difficulty and prices have not been balanced.
 - No in-game way to reset progress.
-
-## Roadmap
+- More stuff on the map
+- Boss fight
